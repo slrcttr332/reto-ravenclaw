@@ -20,6 +20,7 @@ h1{font-size:2rem}h2{font-size:1.4rem;margin:12px 0 8px}
 button{font:inherit;font-weight:bold;min-height:52px;border:3px solid transparent;border-radius:16px;background:#2A4BD7;color:#fff;box-shadow:0 4px 10px #0006;padding:6px 10px;cursor:pointer;touch-action:manipulation}
 button:active{transform:scale(.97)}
 button:disabled{opacity:.45}
+#terminar:disabled{opacity:1;background:#59617f;color:#fff}
 .oro{background:var(--oro);color:#1B2A6B;width:100%;font-size:1.15rem}
 .tarjeta{background:rgba(255,255,255,.12);border:1px solid var(--oro);border-radius:18px;backdrop-filter:blur(5px);padding:10px}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -114,7 +115,7 @@ button{background-image:linear-gradient(#ffffff33,#0000 55%,#0002)}
   <div id="burbuja" class="tarjeta" aria-live="polite">Elige un ritual ✨</div>
   <p style="margin-bottom:8px">Rituales hechos: <b id="contador">0</b>/8</p>
   <div class="dos" id="rituales"></div>
-  <button class="oro" id="terminar" onclick="finalizar()">✨ Terminar y ver sorpresa ✨</button>
+  <button class="oro" id="terminar" disabled onclick="finalizar()">🔒 Faltan 3 rituales</button>
 </section>
 <section id="s4">
   <div class="zona" id="zonaArriba"></div>
@@ -124,6 +125,7 @@ button{background-image:linear-gradient(#ffffff33,#0000 55%,#0002)}
     <p>Ravenclaw te agradece por cerrar el año con nosotros. Que tu magia, tu relajo y tu suerte te acompañen todo el año nuevo. ✨</p>
     <div class="figura"></div>
     <p><b id="dato"></b></p>
+    <p id="resultado" style="color:#F5C542;font-weight:bold"></p>
   </div>
   <div class="zona" id="zonaAbajo"></div>
   <div class="tarjeta" id="captura">
@@ -254,6 +256,9 @@ const rituales = [
 function registrar(i) {
   hechos.add(i);
   $('#contador').textContent = hechos.size;
+  const faltan = Math.max(0, 3 - hechos.size);
+  $('#terminar').disabled = faltan > 0;
+  $('#terminar').textContent = faltan ? `🔒 Falta${faltan > 1 ? 'n' : ''} ${faltan} ritual${faltan > 1 ? 'es' : ''}` : '✨ Terminar y ver sorpresa ✨';
   $$('#rituales button')[i].classList.add('hecho');
 }
 function ponerCalzon(color, texto) {
@@ -288,8 +293,17 @@ rituales.forEach(([nombre], i) => {
 });
 
 /* ===== PASO 4: pantalla final ===== */
+// ✏️ Resultados: [mínimo de rituales, mensaje], de mayor a menor
+const resultados = [
+  [8, '👑 8/8: ¡Leyenda de Hogwarts! Tienes tanta suerte que el Sombrero quiere tus números de lotería.'],
+  [7, '🌟 ¡Casi perfecto! Te faltó uno: el universo te dará todo, menos ganas de madrugar.'],
+  [5, '🔮 ¡Buena magia! Tu año pinta bonito, aunque Trelawney ya vio que vas a tropezar.'],
+  [3, '🐸 Magia en modo ahorro: tendrás suerte, pero en pagos chiquitos.']
+];
 function finalizar() {
+  if (hechos.size < 3) return;
   limpiar();
+  $('#resultado').textContent = resultados.find(r => hechos.size >= r[0])[1];
   $('#dato').textContent = `Casa: ${casa} | Rituales hechos: ${hechos.size}/8`;
   ir(4);
   for (let i = 0; i < 60; i++) {
@@ -329,16 +343,16 @@ function finalizar() {
    "nombre" es quien escribió el mensaje. Para agregar otro, copia una línea
    completa (con su coma) y pégala dentro de los corchetes. */
 const mensajesSecretos = [
-  { emoji: "🦦", nombre: "Ejemplo 1", mensaje: "Gracias por aguantarme todo el año, el próximo vengo peor 😂" },
-  { emoji: "✨", nombre: "Ejemplo 2", mensaje: "De verdad, HMR no sería lo mismo sin ti 💙" },
-  { emoji: "🐸", nombre: "Ejemplo 3", mensaje: "Si este año no ganamos la copa, mínimo ganamos en relajo" },
-  { emoji: "💌", nombre: "Ejemplo 4", mensaje: "Te quiero mucho, aunque te deje en visto en dinámicas" },
-  { emoji: "🦉", nombre: "Ejemplo 5", mensaje: "Mi lechuza se perdió, por eso no contesté. En 2027 tampoco prometo nada." },
-  { emoji: "🌙", nombre: "Ejemplo 6", mensaje: "Gracias por estar, incluso en los días en que casi no se hablaba 💙" },
-  { emoji: "📚", nombre: "Ejemplo 7", mensaje: "Ravenclaw brilla más porque estás tú. Que tengas un año precioso." },
-  { emoji: "🍕", nombre: "Ejemplo 8", mensaje: "Mi propósito es estudiar más. Bueno, mentira, comer más." },
-  { emoji: "⭐", nombre: "Ejemplo 9", mensaje: "Ojalá este año te devuelva todo lo bonito que das." },
-  { emoji: "🧦", nombre: "Ejemplo 10", mensaje: "Te regalo un calcetín. Ya eres libre de las dinámicas... es broma, vuelve." }
+  { emoji: "🦦", nombre: "Fernanda", mensaje: "Gracias por aguantarme todo el año, el próximo vengo peor 😂" },
+  { emoji: "✨", nombre: "Diego", mensaje: "De verdad, HMR no sería lo mismo sin ti 💙" },
+  { emoji: "🐸", nombre: "Valeria", mensaje: "Que gane la mejor casa la copa... o sea, ya veremos quién 😏" },
+  { emoji: "💌", nombre: "Santiago", mensaje: "Te quiero mucho, aunque te deje en visto en dinámicas" },
+  { emoji: "🦉", nombre: "Camila", mensaje: "Mi lechuza se perdió, por eso no contesté. En 2027 tampoco prometo nada." },
+  { emoji: "🌙", nombre: "Mateo", mensaje: "Gracias por estar, incluso en los días en que casi no se hablaba 💙" },
+  { emoji: "📚", nombre: "Regina", mensaje: "Hogwarts brilla más porque estás tú. Que tengas un año precioso." },
+  { emoji: "🍕", nombre: "Emiliano", mensaje: "Mi propósito es estudiar más. Bueno, mentira, comer más." },
+  { emoji: "⭐", nombre: "Ximena", mensaje: "Ojalá este año te devuelva todo lo bonito que das." },
+  { emoji: "🧦", nombre: "Rodrigo", mensaje: "Te regalo un calcetín. Ya eres libre de las dinámicas... es broma, vuelve." }
 ];
 
 const porId = id => document.getElementById(id);
