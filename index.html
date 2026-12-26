@@ -382,6 +382,11 @@ document.addEventListener('pantallaFinal', () => {
   album.id = 'album'; pintar();
   album.onclick = () => abrir('Tus mensajes', mensajesSecretos.filter(m => atrapados.has(m)));
   porId('captura').after(album);
+  // orden al azar en cada partida
+  for (let i = mensajesSecretos.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [mensajesSecretos[i], mensajesSecretos[j]] = [mensajesSecretos[j], mensajesSecretos[i]];
+  }
   let turno = 0, zona = 0;
   const reloj = setInterval(() => {
     if (porId('modal').style.display === 'grid') return;
