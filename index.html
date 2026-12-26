@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMR · Reto Diario Ravenclaw</title>
+<style>
+/* ===== PASO 1: diseño base ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bata:#2563EB;--adorno:#7FB2FF;--calzon:#B91C1C;--oro:#F5C542}
+body{font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:#fff;background:linear-gradient(#0B1026,#1B2A6B) fixed;min-height:100vh;overflow-x:hidden;text-align:center}
+#cielo i{position:fixed;width:3px;height:3px;border-radius:50%;animation:brillo 2.4s infinite;pointer-events:none}
+#luna{position:fixed;top:12px;right:14px;width:34px;height:34px;border-radius:50%;box-shadow:-9px 6px 0 0 #ffe9a8;transform:translate(5px,-5px)}
+@keyframes brillo{50%{opacity:.15}}
+main{max-width:480px;margin:auto;position:relative}
+section{display:none;padding:16px 14px}
+section.activa{display:block}
+h1,h2{text-shadow:0 2px 10px rgba(245,197,66,.6)}
+h1{font-size:2rem}h2{font-size:1.4rem;margin:12px 0 8px}
+button{font:inherit;font-weight:bold;min-height:52px;border:3px solid transparent;border-radius:16px;background:#2A4BD7;color:#fff;box-shadow:0 4px 10px #0006;padding:6px 10px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45}
+.oro{background:var(--oro);color:#1B2A6B;width:100%;font-size:1.15rem}
+.tarjeta{background:rgba(255,255,255,.12);border:1px solid var(--oro);border-radius:18px;backdrop-filter:blur(5px);padding:10px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* ===== PASO 2: personaje ===== */
+.pj{width:130px;margin:auto;animation:flota 2.6s ease-in-out infinite}
+.pj svg{width:100%;display:block;overflow:visible}
+.bata{fill:var(--bata)}.adorno{fill:var(--adorno)}.largo,.calzon{display:none}
+.bruja .largo,.concalzon .calzon{display:block}
+.bruja .corto{display:none}
+.calzon{fill:var(--calzon);stroke:#fff}
+@keyframes flota{50%{transform:translateY(-8px) rotate(2deg)}}
+.marcado{border-color:var(--oro);box-shadow:0 0 12px var(--oro)}
+/* ===== PASO 3: rituales ===== */
+#s3{padding-bottom:90px}
+#escena{height:200px;position:relative;overflow:hidden;background:linear-gradient(#ffffff14 75%,#6b4226 75%)}
+#ventana{position:absolute;left:12px;top:14px;width:58px;height:82px;border:4px solid #8a6a45;border-radius:30px 30px 4px 4px;background:#0B1026;line-height:70px}
+#actor{position:absolute;left:calc(50% - 60px);bottom:6px;width:120px}
+#actor .pj{width:120px}
+.cosa{position:absolute;font-size:36px;bottom:16px;left:var(--x,68%);animation:aparece .4s both;animation-delay:var(--d,0s)}
+.sube{animation:sube 1.8s var(--d,0s) both}
+@keyframes aparece{from{opacity:0;transform:scale(0)}}
+@keyframes sube{0%{opacity:0}30%{opacity:1}100%{opacity:0;transform:translateY(-110px)}}
+.lado{animation:lado .5s 4}.cojea{animation:cojea .6s 3}.agacha{animation:agacha 2.1s;transform-origin:50% 100%}.corre{animation:corre 2s}
+@keyframes lado{25%{transform:translateX(-40px)}75%{transform:translateX(40px)}}
+@keyframes cojea{25%{transform:translateX(-35px) rotate(-12deg)}75%{transform:translateX(35px) rotate(4deg)}}
+@keyframes agacha{15%,85%{transform:translateY(4px) scale(.46)}}
+@keyframes corre{25%{transform:translate(150px,-20px)}50%{transform:translate(0,-60px)}75%{transform:translate(-150px,-20px)}}
+#burbuja{margin:8px 0;min-height:52px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+#rituales button{font-size:.9rem}
+.hecho{border-color:var(--oro)}
+#terminar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(452px,94%);z-index:5}
+/* ===== PASO 4: final ===== */
+#s4{padding:8px 12px}
+#s4 h1{font-size:1.35rem}
+#s4 p{font-size:.86rem;margin:4px 0}
+#s4 .pj{width:92px;margin-top:8px}
+.zona{height:54px}
+#captura{background:var(--oro);color:#1B2A6B;font-weight:bold}
+.confeti{position:fixed;top:-12px;width:8px;height:12px;animation:cae 3s linear forwards;pointer-events:none}
+@keyframes cae{to{transform:translateY(105vh) rotate(720deg)}}
+/* ===== Decoración ===== */
+#castillo{position:fixed;left:0;bottom:0;width:100%;height:150px;fill:#070a1d;opacity:.75;pointer-events:none}
+main{z-index:1}
+body{background:radial-gradient(circle at 50% 0,#3a4fb0 0,transparent 55%),linear-gradient(#0B1026,#1B2A6B) fixed}
+h1{font-size:2.1rem;letter-spacing:1px}
+.tarjeta{border:2px solid var(--oro);box-shadow:inset 0 0 0 4px #0B102688,inset 0 0 0 5px #F5C54266,0 8px 24px #0007;padding:14px}
+button{background-image:linear-gradient(#ffffff33,#0000 55%,#0002)}
+.oro{border-color:#fff3b0;box-shadow:0 0 18px #F5C54288}
+.velas{display:flex;justify-content:space-around;font-size:26px;filter:drop-shadow(0 0 10px #ffd54a);margin-bottom:6px}
+.velas span{animation:flota 3s infinite}.velas span:nth-child(even){animation-delay:-1.5s;margin-top:16px}
+.escudo{width:max-content;margin:0 auto 8px;padding:8px 22px 14px;background:linear-gradient(#2A4BD7,#16246b);border:3px solid var(--oro);border-radius:14px 14px 50% 50%;font-weight:bold}
+.aro{width:210px;height:210px;margin:14px auto;border-radius:50%;border:2px dashed var(--oro);background:radial-gradient(#7FB2FF66,#0000 70%);display:grid;place-items:center}
+.aro .pj{width:145px}
+.sep{color:var(--oro);letter-spacing:8px;margin:8px 0}
+#escena{height:230px;padding:0;background:linear-gradient(#0000 72%,#6b4226 72%,#4a2c17),repeating-linear-gradient(90deg,#26347a 0 28px,#2b3b88 28px 56px)}
+.adornos{position:absolute;right:10px;top:12px;font-size:24px;line-height:1.6;text-align:right}
+#alfombra{position:absolute;bottom:2px;left:25%;width:50%;height:24px;border-radius:50%;background:#2A4BD7;border:3px double var(--oro)}
+#rituales button{min-height:74px;background-color:#22368f;border-color:#7FB2FF66}
+#rituales button.hecho{border-color:var(--oro);background-color:#2A4BD7}
+#rituales b{display:block;font-size:1.7rem}
+/* ===== Gran Comedor ===== */
+#escena{background:linear-gradient(#0000 74%,#5b5468 74%,#35313f),radial-gradient(circle at 50% 0,#4a5bb0,#141b45 75%)}
+#comedor .velas{position:relative;font-size:18px;margin-top:6px}
+.alumno{position:absolute;bottom:80px;width:46px}.alumno .pj{width:46px}.alumno .calzon{display:none!important}
+#banquete{position:absolute;bottom:58px;left:0;width:100%;height:30px;background:linear-gradient(#a8743d,#6b4226);border-top:3px solid var(--oro);font-size:18px;line-height:14px;white-space:nowrap;overflow:hidden}
+#actor{z-index:2}#efectos .cosa{z-index:3}
+</style>
+</head>
+<body>
+<div id="cielo"></div><svg id="castillo" viewBox="0 0 400 150" preserveAspectRatio="none"><path d="M0 150V100h25V70l15-30 15 30v40h40V80h20V45l18-40 18 40v55h50V75h15V55l12-28 12 28v45h45V60l20-45 20 45v50h30V85l15-25 15 25v65Z"/></svg><div id="luna"></div>
+<main>
+<section id="s1" class="activa">
+  <div class="velas"><span>🕯️</span><span>🕯️</span><span>🕯️</span><span>🕯️</span><span>🕯️</span></div><div class="escudo">🛡️ HMR 🛡️</div>
+  <h1>💙 RETO DIARIO 🦅</h1>
+  <h2>RAVENCLAW</h2>
+  <p>Rituales Mágicos de Año Nuevo ✨</p>
+  <div class="sep">✦✧✦</div><div class="aro"><div class="figura"></div></div><p class="tarjeta" style="margin-bottom:14px">Despide el año con magia: elige tu casa, haz tus rituales y descubre la sorpresa 🦅</p>
+  <button class="oro" onclick="ir(2)">Comenzar ✨</button>
+</section>
+<section id="s2">
+  <div class="velas"><span>🕯️</span><span>🕯️</span><span>🕯️</span><span>🕯️</span><span>🕯️</span></div><h2>¿Quién eres?</h2>
+  <div class="dos" id="generos">
+    <button data-g="Mago">🧙‍♂️ Mago</button><button data-g="Bruja">🧙‍♀️ Bruja</button>
+  </div>
+  <h2>Elige tu casa</h2>
+  <div class="dos" id="casas"></div>
+  <div class="aro"><div class="figura"></div></div>
+  <button class="oro" id="entrar" disabled onclick="ir(3)">Entrar a los rituales</button>
+</section>
+<section id="s3">
+  <div id="escena" class="tarjeta"><div id="comedor"><div class="velas"><span>🕯️</span><span>🕯️</span><span>🕯️</span><span>🕯️</span><span>🕯️</span><span>🕯️</span></div><div id="banquete">🍗 🥧 🧃 🎃 🍰 🍞 🥤</div></div><div id="actor" class="figura"></div><div id="efectos"></div></div>
+  <div id="burbuja" class="tarjeta" aria-live="polite">Elige un ritual ✨</div>
+  <p style="margin-bottom:8px">Rituales hechos: <b id="contador">0</b>/8</p>
+  <div class="dos" id="rituales"></div>
+  <button class="oro" id="terminar" onclick="finalizar()">✨ Terminar y ver sorpresa ✨</button>
+</section>
+<section id="s4">
+  <div class="zona" id="zonaArriba"></div>
+  <div class="tarjeta">
+    <p>🕯️ ✨ 🦅 ✨ 🕯️</p>
+    <h1>¡Gracias por participar! 💙🦅</h1>
+    <p>Ravenclaw te agradece por cerrar el año con nosotros. Que tu magia, tu relajo y tu suerte te acompañen todo el año nuevo. ✨</p>
+    <div class="figura"></div>
+    <p><b id="dato"></b></p>
+  </div>
+  <div class="zona" id="zonaAbajo"></div>
+  <div class="tarjeta" id="captura">
+    <p>📸 ¡No te vayas todavía!</p>
+    <p>Toma captura de esta pantalla y mándala a Sala de Retos para validar tu participación.</p>
+    <p>Y antes de irte... toca los emojis flotantes, Ravenclaw te dejó mensajes secretos 💙🦅</p>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+
+/* ===== PASO 1: estrellas y navegación ===== */
+for (let i = 0; i < 45; i++) {
+  const e = document.createElement('i');
+  e.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;background:${i%3?'#fff':'#F5C542'};animation-delay:${Math.random()*2}s`;
+  $('#cielo').append(e);
+}
+function ir(n) {
+  $$('section').forEach((s, i) => s.classList.toggle('activa', i === n - 1));
+  scrollTo(0, 0);
+}
+
+/* ===== PASO 2: personaje y elección ===== */
+const chibi = `<div class="pj"><svg viewBox="0 0 120 160" role="img" aria-label="Personaje mágico">
+<path class="largo" fill="#5a3418" d="M22 55Q20 8 60 10t38 45l6 55Q85 118 80 90H40Q35 118 16 110Z"/>
+<path class="bata" stroke="#fff6" d="M42 80h36l18 68H24Z"/>
+<path fill="#222" d="M40 146h16v10H38zM64 146h16l2 10H64z"/>
+<circle cx="60" cy="52" r="34" fill="#f6c9a0"/>
+<path class="corto" fill="#5a3418" d="M26 52Q22 14 62 16t32 38Q80 34 68 32Q52 48 26 52Z"/>
+<path class="largo" fill="#5a3418" d="M26 52Q30 16 60 18t34 34Q70 46 60 30Q48 48 26 52Z"/>
+<circle cx="47" cy="56" r="4" fill="#222"/><circle cx="73" cy="56" r="4" fill="#222"/>
+<path d="M50 68q10 9 20 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+<path class="bata" d="M27 33L62-6l31 39Q60 20 27 33Z"/>
+<path class="adorno" d="M40 80q20 11 40 0v11q-20 11-40 0zM68 92h11v30H68z"/>
+<path class="calzon" d="M42 116h36l-14 20h-8Z"/>
+<path d="M88 104l26-30" stroke="#a8743d" stroke-width="5" stroke-linecap="round"/>
+<text x="106" y="74" font-size="16">✨</text><circle cx="88" cy="104" r="7" fill="#f6c9a0"/></svg></div>`;
+$$('.figura').forEach(f => f.innerHTML = chibi);
+// compañeros cenando: [posición %, bata, adorno, es bruja]
+[[3,'#B91C1C','#F5C542',1],[16,'#EAB308','#111',0],[28,'#15803D','#C0C7D1',1],[60,'#2563EB','#7FB2FF',0],[72,'#B91C1C','#F5C542',0],[85,'#15803D','#C0C7D1',1]].forEach(([x,c1,c2,bruja], i) => {
+  const a = document.createElement('div');
+  a.className = 'alumno'; a.innerHTML = chibi;
+  a.style.cssText = `left:${x}%;--bata:${c1};--adorno:${c2}`;
+  if (bruja) a.firstChild.classList.add('bruja');
+  a.firstChild.style.animationDelay = i * -0.4 + 's';
+  $('#comedor').insertBefore(a, $('#banquete'));
+});
+
+const casas = [
+  ['Gryffindor','❤️','🦁','#B91C1C','#F5C542','#fff'],
+  ['Hufflepuff','💛','🦡','#EAB308','#111111','#111'],
+  ['Ravenclaw','💙','🦅','#2563EB','#7FB2FF','#fff'],
+  ['Slytherin','💚','🐍','#15803D','#C0C7D1','#fff']
+];
+let genero = '', casa = '';
+function marcar(grupo, btn) {
+  grupo.querySelectorAll('button').forEach(b => b.classList.toggle('marcado', b === btn));
+  $('#entrar').disabled = !(genero && casa);
+}
+casas.forEach(([nombre, cor, animal, c1, c2, texto]) => {
+  const b = document.createElement('button');
+  b.textContent = `${cor} ${nombre} ${animal}`;
+  b.style.background = c1; b.style.color = texto;
+  b.onclick = () => {
+    casa = nombre;
+    document.documentElement.style.setProperty('--bata', c1);
+    document.documentElement.style.setProperty('--adorno', c2);
+    marcar($('#casas'), b);
+  };
+  $('#casas').append(b);
+});
+$$('#generos button').forEach(b => b.onclick = () => {
+  genero = b.dataset.g;
+  $$('.figura .pj').forEach(p => p.classList.toggle('bruja', genero === 'Bruja'));
+  marcar($('#generos'), b);
+});
+
+/* ===== PASO 3: rituales ===== */
+const hechos = new Set();
+let timers = [];
+const luego = (f, ms) => timers.push(setTimeout(f, ms));
+function cosa(emoji, x, d = 0, clase = '', bottom = 16) {
+  const e = document.createElement('span');
+  e.className = 'cosa ' + clase; e.textContent = emoji;
+  e.style.cssText = `--x:${x}%;--d:${d}s;bottom:${bottom}px`;
+  $('#efectos').append(e);
+  return e;
+}
+const mover = clase => $('#actor').classList.add(clase);
+const decir = t => $('#burbuja').textContent = t;
+function limpiar() {
+  timers.forEach(clearTimeout); timers = [];
+  $('#efectos').innerHTML = ''; $$('#actor .cosa').forEach(e => e.remove()); $('#actor').className = 'figura';
+  $$('#rituales button').forEach(b => b.disabled = false);
+}
+// [botón, texto, animación]
+const rituales = [
+  ['📝 Quemar lo malo','Adiós, año pasado. Te quemé como Seamus quema todo: sin querer queriendo 🔥', () => {
+    const p = cosa('📝',68);
+    luego(() => cosa('🔥',68), 600);
+    luego(() => { p.remove(); cosa('💨',68,0,'sube'); $('#efectos .cosa').remove(); }, 1400);
+  }],
+  ['🧹 Barrer la mala vibra','Barriste tan fuerte que sacaste la mala vibra, dos pelusas y a tu ex 🧹', () => {
+    $('#actor').append(cosa('🧹',72)); mover('lado');
+    [15,40,75].forEach((x,i) => cosa('☁️',x,i*.3,'sube'));
+  }],
+  ['🕯️ Encender velas','¡Lumos! Pediste amor, dinero y paz. La vela dice que elijas uno, no abuses 🕯️', () => {
+    [66,76,86].forEach((x,i) => luego(() => cosa('🕯️',x).style.filter = 'drop-shadow(0 0 12px #ffd54a)', i*500));
+  }],
+  ['🍇 Las 12 uvas','12 uvas en la boca y pareces ardilla. Madame Pomfrey ya viene en camino 🍇', () => {
+    cosa('🍇',68); const n = cosa('1',74,0,'',90);
+    for (let i = 2; i <= 12; i++) luego(() => n.textContent = i, i*140);
+  }],
+  ['🩲 Calzón de color','', null],
+  ['💸 Dinero en el zapato','Eres millonario del pie izquierdo. Ni los duendes quieren tocar ese galeón 🧦', () => {
+    mover('cojea'); const m = cosa('🪙',54,0,'',0); m.style.fontSize = '24px'; $('#actor').append(m);
+  }],
+  ['🪑 Debajo de la mesa','Modo amor activado. También encontraste un chicle de 1998 y la dignidad que perdiste 💘', () => {
+    mover('agacha');
+    const m = cosa('',25,0,'',4);
+    m.style.cssText += 'width:50%;height:96px;border-top:16px solid #B91C1C;border-left:10px solid #a8743d;border-right:10px solid #a8743d';
+    [22,50,72].forEach((x,i) => cosa('❤️',x,.3+i*.2,'sube',100));
+  }],
+  ['🧳 La maleta','¡A viajar! Destino: de tu cama al refri, ida y vuelta, todo incluido 🧳', () => { const m = cosa('🧳',72,0,'',4); $('#actor').append(m); mover('corre'); }]
+];
+function registrar(i) {
+  hechos.add(i);
+  $('#contador').textContent = hechos.size;
+  $$('#rituales button')[i].classList.add('hecho');
+}
+function ponerCalzon(color, texto) {
+  document.documentElement.style.setProperty('--calzon', color);
+  $$('.figura .pj').forEach(p => p.classList.add('concalzon'));
+  decir(texto); registrar(4);
+  luego(limpiar, 1600);
+}
+function ritual(i) {
+  limpiar();
+  $$('#rituales button').forEach(b => b.disabled = true);
+  if (i === 4) {
+    decir('¿De qué color?');
+    [['❤️ Rojo amor','#DC2626','Calzón rojo activado. Amortentia no necesitas, solo que no te dejen en visto ❤️'],
+     ['💛 Amarillo dinero','#FACC15','Calzón amarillo puesto. Gringotts ya te está guardando una bóveda (vacía, por ahora) 💛']].forEach(([n,c,t]) => {
+      const b = document.createElement('button');
+      b.textContent = n;
+      b.onclick = () => { $$('#burbuja button').forEach(x => x.disabled = true); ponerCalzon(c, t); };
+      $('#burbuja').append(b);
+    });
+    return;
+  }
+  const [, texto, animar] = rituales[i];
+  decir(texto); animar(); registrar(i);
+  luego(limpiar, 2100);
+}
+rituales.forEach(([nombre], i) => {
+  const b = document.createElement('button');
+  const [ico, ...resto] = nombre.split(' ');
+  b.innerHTML = `<b>${ico}</b>${resto.join(' ')}`; b.onclick = () => ritual(i);
+  $('#rituales').append(b);
+});
+
+/* ===== PASO 4: pantalla final ===== */
+function finalizar() {
+  limpiar();
+  $('#dato').textContent = `Casa: ${casa} | Rituales hechos: ${hechos.size}/8`;
+  ir(4);
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('i');
+    c.className = 'confeti';
+    c.style.cssText = `left:${Math.random()*100}%;background:${i%2?'#F5C542':'#2A4BD7'};animation-delay:${Math.random()}s`;
+    document.body.append(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+  document.dispatchEvent(new Event('pantallaFinal')); // aviso para el paso 5
+}
+</script>
+
+<!-- ===== PASO 5: emojis y mensajes secretos.
+     Si algo falla, borra desde aquí hasta "FIN PASO 5" y el juego sigue igual. ===== -->
+<style>
+.zona{height:76px;position:relative;overflow:hidden}
+.fugaz{position:absolute;top:2px;width:76px;min-height:70px;padding:0;background:none;box-shadow:none;border:0;animation:cruza 6s linear forwards}
+.fugaz span{display:block;font-size:32px;filter:drop-shadow(0 0 8px #F5C542)}
+.fugaz small{display:block;font-size:.65rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fugaz::after{content:"";position:absolute;top:20px;right:64px;width:70px;height:3px;background:linear-gradient(90deg,#0000,#F5C542);pointer-events:none}
+.vuelve{animation-name:regresa}.vuelve::after{right:auto;left:64px;transform:scaleX(-1)}
+@keyframes cruza{from{left:-80px}to{left:100%}}
+@keyframes regresa{from{left:100%}to{left:-80px}}
+#album{width:100%;min-height:44px;margin-top:8px;font-size:.9rem}
+#modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:24px;z-index:20}
+#modal>div{background:#1B2A6B;border:3px double var(--oro);border-radius:20px;padding:20px;width:100%;max-width:340px;max-height:80vh;overflow:auto}
+#mTexto p{margin:12px 0;font-size:1rem}
+@media(max-height:740px){#s4 .pj{width:70px}#s4 p{font-size:.78rem}.tarjeta{padding:9px}}
+</style>
+<div id="modal" role="dialog" aria-modal="true"><div>
+  <h2 id="mNombre"></h2><div id="mTexto"></div>
+  <button class="oro" id="cerrar">Cerrar</button>
+</div></div>
+<script>
+/* ✏️ EDITA AQUÍ LOS MENSAJES SECRETOS
+   "nombre" es quien escribió el mensaje. Para agregar otro, copia una línea
+   completa (con su coma) y pégala dentro de los corchetes. */
+const mensajesSecretos = [
+  { emoji: "🦦", nombre: "Ejemplo 1", mensaje: "Gracias por aguantarme todo el año, el próximo vengo peor 😂" },
+  { emoji: "✨", nombre: "Ejemplo 2", mensaje: "De verdad, HMR no sería lo mismo sin ti 💙" },
+  { emoji: "🐸", nombre: "Ejemplo 3", mensaje: "Si este año no ganamos la copa, mínimo ganamos en relajo" },
+  { emoji: "💌", nombre: "Ejemplo 4", mensaje: "Te quiero mucho, aunque te deje en visto en dinámicas" },
+  { emoji: "🦉", nombre: "Ejemplo 5", mensaje: "Mi lechuza se perdió, por eso no contesté. En 2027 tampoco prometo nada." },
+  { emoji: "🌙", nombre: "Ejemplo 6", mensaje: "Gracias por estar, incluso en los días en que casi no se hablaba 💙" },
+  { emoji: "📚", nombre: "Ejemplo 7", mensaje: "Ravenclaw brilla más porque estás tú. Que tengas un año precioso." },
+  { emoji: "🍕", nombre: "Ejemplo 8", mensaje: "Mi propósito es estudiar más. Bueno, mentira, comer más." },
+  { emoji: "⭐", nombre: "Ejemplo 9", mensaje: "Ojalá este año te devuelva todo lo bonito que das." },
+  { emoji: "🧦", nombre: "Ejemplo 10", mensaje: "Te regalo un calcetín. Ya eres libre de las dinámicas... es broma, vuelve." }
+];
+
+const porId = id => document.getElementById(id);
+const atrapados = new Set();
+function abrir(titulo, lista) {
+  porId('mNombre').textContent = titulo;
+  porId('mTexto').innerHTML = '';
+  lista.forEach(m => {
+    const p = document.createElement('p'), quien = document.createElement('small');
+    p.textContent = m.emoji + ' ' + m.mensaje;
+    quien.textContent = 'Escrito por ' + m.nombre;
+    quien.style.cssText = 'display:block;opacity:.75';
+    p.append(quien); porId('mTexto').append(p);
+  });
+  porId('modal').style.display = 'grid';
+  document.querySelectorAll('.fugaz').forEach(f => f.style.animationPlayState = 'paused');
+}
+porId('cerrar').onclick = () => {
+  porId('modal').style.display = 'none';
+  document.querySelectorAll('.fugaz').forEach(f => f.style.animationPlayState = 'running');
+};
+
+document.addEventListener('pantallaFinal', () => {
+  const zonas = [porId('zonaArriba'), porId('zonaAbajo')];
+  const album = document.createElement('button');
+  const pintar = () => album.textContent = `⭐ Mensajes atrapados: ${atrapados.size}/${mensajesSecretos.length} (ver)`;
+  album.id = 'album'; pintar();
+  album.onclick = () => abrir('Tus mensajes', mensajesSecretos.filter(m => atrapados.has(m)));
+  porId('captura').after(album);
+  let turno = 0, zona = 0;
+  const reloj = setInterval(() => {
+    if (porId('modal').style.display === 'grid') return;
+    if (atrapados.size === mensajesSecretos.length) return clearInterval(reloj);
+    // las estrellas que se escapan vuelven a pasar más tarde
+    let m;
+    do { m = mensajesSecretos[turno++ % mensajesSecretos.length]; } while (atrapados.has(m));
+    if (m.volando) return;
+    m.volando = true;
+    const b = document.createElement('button'), e = document.createElement('span'), n = document.createElement('small');
+    const z = zona++ % 2;
+    b.className = 'fugaz' + (z ? ' vuelve' : '');
+    e.textContent = m.emoji; n.textContent = m.nombre; b.append(e, n);
+    const quitar = () => { b.remove(); m.volando = false; };
+    b.onanimationend = quitar;
+    b.onclick = () => { atrapados.add(m); pintar(); quitar(); abrir(m.emoji + ' ¡Atrapado!', [m]); };
+    zonas[z].append(b);
+  }, 2800);
+});
+</script>
+<!-- ===== FIN PASO 5 ===== -->
+</body>
+</html>
