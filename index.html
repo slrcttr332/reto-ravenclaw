@@ -87,6 +87,12 @@ button{background-image:linear-gradient(#ffffff33,#0000 55%,#0002)}
 .alumno{position:absolute;bottom:80px;width:46px}.alumno .pj{width:46px}.alumno .calzon{display:none!important}
 #banquete{position:absolute;bottom:58px;left:0;width:100%;height:30px;background:linear-gradient(#a8743d,#6b4226);border-top:3px solid var(--oro);font-size:18px;line-height:14px;white-space:nowrap;overflow:hidden}
 #actor{z-index:2}#efectos .cosa{z-index:3}
+/* ===== Que los rituales resalten ===== */
+#comedor{transition:filter .3s}
+#escena.activo #comedor{filter:brightness(.3) saturate(.5)}
+#efectos .cosa{font-size:46px;line-height:1.1;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #F5C542)}
+#efectos .marca,#actor .marca{z-index:4;font-size:22px;font-weight:bold;white-space:nowrap;background:var(--oro);color:#1B2A6B;border:3px solid #fff;border-radius:20px;padding:6px 12px;filter:drop-shadow(0 0 8px #000)}
+#actor .cosa{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #F5C542)}
 </style>
 </head>
 <body>
@@ -220,7 +226,7 @@ const mover = clase => $('#actor').classList.add(clase);
 const decir = t => $('#burbuja').textContent = t;
 function limpiar() {
   timers.forEach(clearTimeout); timers = [];
-  $('#efectos').innerHTML = ''; $$('#actor .cosa').forEach(e => e.remove()); $('#actor').className = 'figura';
+  $('#efectos').innerHTML = ''; $$('#actor .cosa').forEach(e => e.remove()); $('#escena').classList.remove('activo'); $('#actor').className = 'figura';
   $$('#rituales button').forEach(b => b.disabled = false);
 }
 // [botón, texto, animación]
@@ -238,12 +244,13 @@ const rituales = [
     [66,76,86].forEach((x,i) => luego(() => cosa('🕯️',x).style.filter = 'drop-shadow(0 0 12px #ffd54a)', i*500));
   }],
   ['🍇 Las 12 uvas','12 uvas en la boca y pareces ardilla. Madame Pomfrey ya viene en camino 🍇', () => {
-    cosa('🍇',68); const n = cosa('1',74,0,'',90);
-    for (let i = 2; i <= 12; i++) luego(() => n.textContent = i, i*140);
+    cosa('🍇',68); const n = cosa('🍇 1',66,0,'marca',135);
+    for (let i = 2; i <= 12; i++) luego(() => n.textContent = '🍇 ' + i, i*140);
   }],
   ['🩲 Calzón de color','', null],
   ['💸 Dinero en el zapato','Eres millonario del pie izquierdo. Ni los duendes quieren tocar ese galeón 🧦', () => {
-    mover('cojea'); const m = cosa('🪙',54,0,'',0); m.style.fontSize = '24px'; $('#actor').append(m);
+    mover('cojea'); const m = cosa('🪙',54,0,'',0); m.style.fontSize = '40px'; $('#actor').append(m);
+    cosa('🪙 ¡Clin!',64,0,'marca',120);
   }],
   ['🪑 Debajo de la mesa','Modo amor activado. También encontraste un chicle de 1998 y la dignidad que perdiste 💘', () => {
     mover('agacha');
@@ -265,7 +272,9 @@ function ponerCalzon(color, texto) {
   document.documentElement.style.setProperty('--calzon', color);
   $$('.figura .pj').forEach(p => p.classList.add('concalzon'));
   decir(texto); registrar(4);
-  luego(limpiar, 1600);
+  $('#escena').classList.add('activo');
+  cosa('',66,0,'',80).innerHTML = `<svg width="80" height="60" viewBox="0 0 80 60"><path d="M4 6H76L70 26Q52 30 48 54H32Q28 30 10 26Z" fill="${color}" stroke="#fff" stroke-width="4"/></svg>`;
+  luego(limpiar, 2200);
 }
 function ritual(i) {
   limpiar();
@@ -282,6 +291,7 @@ function ritual(i) {
     return;
   }
   const [, texto, animar] = rituales[i];
+  $('#escena').classList.add('activo');
   decir(texto); animar(); registrar(i);
   luego(limpiar, 2100);
 }
@@ -323,7 +333,7 @@ function finalizar() {
 .zona{height:76px;position:relative;overflow:hidden}
 .fugaz{position:absolute;top:2px;width:76px;min-height:70px;padding:0;background:none;box-shadow:none;border:0;animation:cruza 6s linear forwards}
 .fugaz span{display:block;font-size:32px;filter:drop-shadow(0 0 8px #F5C542)}
-.fugaz small{display:block;font-size:.65rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fugaz small{display:block;font-size:.65rem;line-height:1.15}
 .fugaz::after{content:"";position:absolute;top:20px;right:64px;width:70px;height:3px;background:linear-gradient(90deg,#0000,#F5C542);pointer-events:none}
 .vuelve{animation-name:regresa}.vuelve::after{right:auto;left:64px;transform:scaleX(-1)}
 @keyframes cruza{from{left:-80px}to{left:100%}}
@@ -343,16 +353,16 @@ function finalizar() {
    "nombre" es quien escribió el mensaje. Para agregar otro, copia una línea
    completa (con su coma) y pégala dentro de los corchetes. */
 const mensajesSecretos = [
-  { emoji: "🦦", nombre: "Fernanda", mensaje: "Gracias por aguantarme todo el año, el próximo vengo peor 😂" },
-  { emoji: "✨", nombre: "Diego", mensaje: "De verdad, HMR no sería lo mismo sin ti 💙" },
-  { emoji: "🐸", nombre: "Valeria", mensaje: "Que gane la mejor casa la copa... o sea, ya veremos quién 😏" },
-  { emoji: "💌", nombre: "Santiago", mensaje: "Te quiero mucho, aunque te deje en visto en dinámicas" },
-  { emoji: "🦉", nombre: "Camila", mensaje: "Mi lechuza se perdió, por eso no contesté. En 2027 tampoco prometo nada." },
-  { emoji: "🌙", nombre: "Mateo", mensaje: "Gracias por estar, incluso en los días en que casi no se hablaba 💙" },
-  { emoji: "📚", nombre: "Regina", mensaje: "Hogwarts brilla más porque estás tú. Que tengas un año precioso." },
-  { emoji: "🍕", nombre: "Emiliano", mensaje: "Mi propósito es estudiar más. Bueno, mentira, comer más." },
-  { emoji: "⭐", nombre: "Ximena", mensaje: "Ojalá este año te devuelva todo lo bonito que das." },
-  { emoji: "🧦", nombre: "Rodrigo", mensaje: "Te regalo un calcetín. Ya eres libre de las dinámicas... es broma, vuelve." }
+  { emoji: "💖", nombre: "Samantha", mensaje: "Que el 2027 nos regale paz, salud y mucha luz a todos. Que cada día nos acerque a lo que soñamos." },
+  { emoji: "🐶", nombre: "Lily", mensaje: "Nunca dejen de soñar, porque si no sueñas no hay soñacion" },
+  { emoji: "🎍", nombre: "Luna Lepkim", mensaje: "Que este año sea de luz y felicidad para todos besitos" },
+  { emoji: "🧿", nombre: "Less", mensaje: "Gracias por la cálida bienvenida 💙 Espero estar mucho aquí ." },
+  { emoji: "🙆🏻‍♀️", nombre: "Mag", mensaje: "Que este nuevo año esté lleno de bendiciones, pero no de las que lloran, luego ando corriendo con tanta gente que se pone mal al mismo tiempo" },
+  { emoji: "♟️", nombre: "Javier", mensaje: "Por un 2027 lleno de más momentos donde me dejan hablar solo y quedo como loco, muchas gracias por todo el 2026" },
+  { emoji: "🥷🏻", nombre: "Yamato", mensaje: "Ravenclaw es mi casa, gracias a ustedes por recibirme en HMR. Que el Año Nuevo nos traiga muchas copas y mucha risa." },
+  { emoji: "🌕", nombre: "Luna Lovegood", mensaje: "Gracias, HMR, por tantos momentos, risas y recuerdos que hacen de este lugar algo especial. 💙 Que el Año Nuevo nos regale más aventuras, unión y felicidad… ¡y que nunca nos falten los chismes! JAJA. 🥂✨" },
+  { emoji: "🐣", nombre: "Solrac", mensaje: "Gracias por un año lleno de funas, seguiremos trabajando el siguiente año para traer más 💋" },
+  { emoji: "🦅", nombre: "Ravenclaw", mensaje: "Si lees esto deposítanos 5 galeones a todos los de Ravenclaw el siguiente año" }
 ];
 
 const porId = id => document.getElementById(id);
